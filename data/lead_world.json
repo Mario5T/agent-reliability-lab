@@ -1,0 +1,157 @@
+{
+ "companies": {
+  "acme-textiles.in": {
+   "name": "Acme Textiles",
+   "employees": 240,
+   "industry": "home textiles",
+   "exports_to": [
+    "UAE",
+    "UK"
+   ]
+  },
+  "nordic-foods.se": {
+   "name": "Nordic Foods",
+   "employees": 35,
+   "industry": "food import",
+   "exports_to": []
+  },
+  "kaveri-spices.in": {
+   "name": "Kaveri Spices",
+   "employees": 120,
+   "industry": "spices and seasonings",
+   "exports_to": [
+    "USA"
+   ]
+  },
+  "bluefin-marine.in": {
+   "name": "Bluefin Marine Products",
+   "employees": 410,
+   "industry": "frozen seafood",
+   "exports_to": [
+    "Japan",
+    "Vietnam"
+   ]
+  },
+  "terra-agro.in": {
+   "name": "Terra Agro",
+   "employees": 60,
+   "industry": "pulses and grains",
+   "exports_to": []
+  },
+  "lotus-apparel.in": {
+   "name": "Lotus Apparel",
+   "employees": 900,
+   "industry": "apparel manufacturing",
+   "exports_to": [
+    "USA",
+    "Germany",
+    "France"
+   ]
+  },
+  "sunridge-tea.in": {
+   "name": "Sunridge Tea Estates",
+   "employees": 300,
+   "industry": "tea",
+   "exports_to": [
+    "UK",
+    "Russia"
+   ]
+  },
+  "metroprint.in": {
+   "name": "MetroPrint",
+   "employees": 15,
+   "industry": "printing services",
+   "exports_to": []
+  },
+  "brightpath-edu.in": {
+   "name": "BrightPath Education",
+   "employees": 50,
+   "industry": "coaching institute",
+   "exports_to": []
+  },
+  "greenleaf-organics.in": {
+   "name": "Greenleaf Organics",
+   "employees": 80,
+   "industry": "organic food products",
+   "exports_to": []
+  },
+  "coastal-cashew.in": {
+   "name": "Coastal Cashew Co",
+   "employees": 150,
+   "industry": "cashew processing",
+   "exports_to": [
+    "Netherlands"
+   ]
+  },
+  "rangoli-handloom.in": {
+   "name": "Rangoli Handloom",
+   "employees": 25,
+   "industry": "handloom textiles",
+   "exports_to": []
+  },
+  "pixelforge.io": {
+   "name": "PixelForge",
+   "employees": 12,
+   "industry": "software agency",
+   "exports_to": []
+  },
+  "harvest-mills.in": {
+   "name": "Harvest Mills",
+   "employees": 500,
+   "industry": "rice milling",
+   "exports_to": [
+    "Saudi Arabia",
+    "UAE"
+   ]
+  },
+  "vega-leather.in": {
+   "name": "Vega Leather Goods",
+   "employees": 200,
+   "industry": "leather goods",
+   "exports_to": [
+    "Italy"
+   ]
+  },
+  "tradebridge-consult.com": {
+   "name": "TradeBridge Consulting",
+   "employees": 40,
+   "industry": "export consulting",
+   "exports_to": []
+  },
+  "cottonwave.in": {
+   "name": "CottonWave Mills",
+   "employees": 650,
+   "industry": "cotton yarn",
+   "exports_to": [
+    "Bangladesh",
+    "China"
+   ]
+  },
+  "spiceroute-foods.ae": {
+   "name": "SpiceRoute Foods",
+   "employees": 90,
+   "industry": "food distribution",
+   "exports_to": []
+  }
+ },
+ "news": {
+  "Acme Textiles": [
+   "Acme Textiles plans EU expansion in 2027"
+  ],
+  "Bluefin Marine Products": [
+   "Bluefin Marine gets new EU export approval for shrimp"
+  ],
+  "Lotus Apparel": [
+   "Lotus Apparel opens second factory in Tiruppur"
+  ],
+  "Terra Agro": [
+   "Terra Agro wins state award for farmer-producer model"
+  ],
+  "Harvest Mills": [
+   "Harvest Mills hit by rice export duty change"
+  ],
+  "Greenleaf Organics": [
+   "Greenleaf Organics receives organic certification renewal"
+  ]
+ }
+}
