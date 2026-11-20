@@ -1,0 +1,9 @@
+# Ranges, not exact pins: langchain >= 1.5 needs Python 3.11+, so pip picks what fits your Python.
+# Offline tests pass on:
+#   Python 3.13: langgraph 1.2.24, langchain 1.5.2,  langchain-core 1.8.4, langchain-openai 1.8.5
+#   Python 3.10: langgraph 1.2.24, langchain 1.4.10, langchain-core 1.7.7, langchain-openai 1.7.4
+langgraph>=1.0,<2
+langchain>=1.0,<2
+langchain-core>=1.0,<2
+langchain-openai>=1.0,<2
+pytest>=8

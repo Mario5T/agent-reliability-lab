@@ -1,0 +1,15 @@
+﻿.venv/
+__pycache__/
+.pytest_cache/
+.env
+results/report.json
+docs/explorer_fake*.html
+docs/results_fake*.md
+docs/figures/results_fake*/
+results/*smoke*.jsonl
+results/archive/
+results/*.log
+results/report.json
+results/manifestation_*.json
+docs/CONTEXT.md
+_to_delete/

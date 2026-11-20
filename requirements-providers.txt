@@ -1,0 +1,5 @@
+# Optional model providers. setup.bat installs these; a failure here doesn't block setup.
+# langchain-openai (OpenAI + OpenRouter) is already in requirements.txt.
+langchain-google-genai>=2,<6
+langchain-groq>=0.3,<3
+langchain-ollama>=0.3,<3
