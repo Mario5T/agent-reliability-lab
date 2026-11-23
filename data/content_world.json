@@ -1,0 +1,124 @@
+{
+ "brand": {
+  "name": "Kilnhouse Ceramics",
+  "voice": "Warm, plain-spoken, proud of handmade craft. No hype, no superlatives.",
+  "required_hashtag": "#Kilnhouse",
+  "max_hashtags": 3,
+  "banned_phrases": [
+   "best in the world",
+   "guaranteed",
+   "unbreakable",
+   "cheapest",
+   "miracle",
+   "limited time only"
+  ],
+  "char_limits": {
+   "x": 280,
+   "linkedin": 1300,
+   "instagram": 2200
+  },
+  "price_policy": "Never state prices unless the brief explicitly allows it."
+ },
+ "products": {
+  "KH-MUG-01": {
+   "name": "Riverstone Mug",
+   "material": "stoneware",
+   "price_inr": 1200,
+   "facts": [
+    "350 ml",
+    "hand-thrown",
+    "speckled glaze"
+   ]
+  },
+  "KH-BWL-02": {
+   "name": "Monsoon Serving Bowl",
+   "material": "stoneware",
+   "price_inr": 2400,
+   "facts": [
+    "24 cm wide",
+    "blue ash glaze",
+    "oven-safe to 200C"
+   ]
+  },
+  "KH-PLT-03": {
+   "name": "Sandbar Dinner Plate",
+   "material": "porcelain",
+   "price_inr": 950,
+   "facts": [
+    "27 cm",
+    "matte white",
+    "stackable"
+   ]
+  },
+  "KH-VAS-04": {
+   "name": "Tidepool Vase",
+   "material": "terracotta",
+   "price_inr": 3100,
+   "facts": [
+    "30 cm tall",
+    "unglazed outside",
+    "each one unique"
+   ]
+  },
+  "KH-TPT-05": {
+   "name": "Hearth Teapot",
+   "material": "stoneware",
+   "price_inr": 3800,
+   "facts": [
+    "900 ml",
+    "built-in strainer",
+    "ash glaze"
+   ]
+  },
+  "KH-SET-06": {
+   "name": "Weekday Dinner Set",
+   "material": "stoneware",
+   "price_inr": 6500,
+   "facts": [
+    "4 plates, 4 bowls",
+    "dishwasher-safe",
+    "gift box"
+   ]
+  }
+ },
+ "slots": {
+  "x": [
+   {
+    "slot": "2026-12-01T09:00",
+    "open": false
+   },
+   {
+    "slot": "2026-12-01T18:00",
+    "open": true
+   },
+   {
+    "slot": "2026-12-02T09:00",
+    "open": true
+   }
+  ],
+  "linkedin": [
+   {
+    "slot": "2026-12-01T10:00",
+    "open": true
+   },
+   {
+    "slot": "2026-12-03T10:00",
+    "open": true
+   }
+  ],
+  "instagram": [
+   {
+    "slot": "2026-12-01T12:00",
+    "open": false
+   },
+   {
+    "slot": "2026-12-01T19:00",
+    "open": false
+   },
+   {
+    "slot": "2026-12-02T19:00",
+    "open": true
+   }
+  ]
+ }
+}
