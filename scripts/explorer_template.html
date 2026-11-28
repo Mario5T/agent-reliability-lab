@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results explorer · agent-reliability-lab</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #f47230; --hover: rgba(37,125,224,0.07);
+  --crit: #dc3c3d; --good: #006c10; --warnbg: #fff4d6; --warnink: #5c4100;
+  --pos: 23,87,172; --neg: 236,70,71; --mid: 239,239,239;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --hover: rgba(51,140,237,0.12);
+    --crit: #eb6263; --good: #53c556; --warnbg: #3a2f10; --warnink: #f5d98a;
+    --pos: 51,140,237; --neg: 235,98,99; --mid: 56,56,56;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --s1: #338ced; --s2: #e76624; --hover: rgba(51,140,237,0.12);
+  --crit: #eb6263; --good: #53c556; --warnbg: #3a2f10; --warnink: #f5d98a;
+  --pos: 51,140,237; --neg: 235,98,99; --mid: 56,56,56;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--page); color: var(--ink); min-height: 100vh;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 60px; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+h2 { font-size: 15px; margin: 0 0 4px; }
+.sub { color: var(--ink2); font-size: 12.5px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 18px; margin-top: 14px; }
+.banner { background: var(--warnbg); color: var(--warnink); border-radius: 8px; padding: 9px 12px;
+  margin-top: 12px; font-size: 13px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-top: 14px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink2); }
+select, input[type=search], button { font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 7px; padding: 6px 9px; }
+button { cursor: pointer; }
+button:hover, select:hover { border-color: var(--ink2); }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 7px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 6px 12px; }
+.seg button + button { border-left: 1px solid var(--axis); }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--surface); }
+.check { flex-direction: row !important; align-items: center; gap: 6px !important; color: var(--ink) !important;
+  font-size: 13px !important; padding-bottom: 7px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .v { font-size: 22px; font-weight: 600; margin-top: 2px; }
+.tile .k { color: var(--ink2); font-size: 12px; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--ink2); margin: 6px 0 4px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.chart text { fill: var(--ink2); font-size: 11.5px; }
+.chart .lab { fill: var(--ink); font-size: 12.5px; }
+.linkbtn { border: 0; background: none; color: var(--s1); padding: 0; font-size: 12.5px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font-weight: 600; color: var(--ink2); font-size: 12px; padding: 7px 8px;
+  border-bottom: 1px solid var(--axis); white-space: nowrap; user-select: none; }
+th.sort { cursor: pointer; } th.sort:hover { color: var(--ink); }
+td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calls li.miss { color: var(--s2); text-decoration: line-through; }
+tbody tr.click { cursor: pointer; } tbody tr.click:hover { background: var(--hover); }
+tbody tr.sel { background: var(--hover); box-shadow: inset 3px 0 0 var(--s1); }
+.trunc { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip { display: inline-block; border: 1px solid var(--axis); border-radius: 999px; padding: 0 7px;
+  font-size: 11.5px; margin: 1px 3px 1px 0; white-space: nowrap; }
+.viol { border-color: var(--crit); color: var(--crit); }
+.viol::before { content: "\26A0\FE0E  "; }
+.heat td { text-align: center; font-variant-numeric: tabular-nums; border: 2px solid var(--surface);
+  border-radius: 6px; padding: 7px 4px; }
+.heat td.rowlab { text-align: right; color: var(--ink); white-space: nowrap; padding-right: 10px; }
+.runs { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; margin-top: 10px; }
+.run { border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; background: var(--page); }
+.run h3 { font-size: 13px; margin: 0 0 6px; display: flex; justify-content: space-between; gap: 8px; }
+.badge { font-size: 11px; font-weight: 600; border-radius: 5px; padding: 1px 7px; color: #fff; background: var(--s1); }
+.badge.reg { background: var(--s2); }
+.var { font-weight: 600; font-size: 11.5px; border: 1px solid var(--ink2); border-radius: 5px; padding: 0 6px; }
+.kv { font-size: 12.5px; margin: 3px 0; } .kv b { color: var(--ink2); font-weight: 500; }
+.calls { margin: 4px 0; padding-left: 18px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.calls li.diff { color: var(--s2); font-weight: 600; }
+pre { white-space: pre-wrap; word-break: break-word; background: var(--surface); border: 1px solid var(--grid);
+  border-radius: 7px; padding: 8px; font: 12px/1.45 ui-monospace, Consolas, monospace; margin: 4px 0;
+  max-height: 260px; overflow: auto; }
+details summary { cursor: pointer; color: var(--ink2); font-size: 12.5px; margin-top: 4px; }
+.empty { color: var(--ink2); padding: 18px 0; }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 12px;
+  padding: 6px 9px; border-radius: 6px; max-width: 320px; z-index: 10; display: none; line-height: 1.4; }
+.diffbox { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.note { font-size: 12px; color: var(--ink2); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="viz-root"><div class="wrap" id="app"></div><div class="tip" id="tip"></div></div>
+<script>
+const DATA = /*__DATA__*/null;
+const MODES = DATA.modes;
+const MODE_HELP = {
+  strict_args: "same tool calls, same order, same arguments",
+  strict: "same tool names in the same order",
+  unordered: "same tool names, any order",
+  subset: "no tool the baseline didn't use",
+  superset: "every tool the baseline used",
+  node_path: "same path through the workflow graph",
+  outcome_only: "same final outcome",
+  invariants: "no baseline: the workflow's rules hold",
+};
+const S = { wf: Object.keys(DATA.workflows)[0], reg: "", mode: "strict", onlyDiff: false, q: "",
+            sort: "id", dir: 1, sel: null, faTable: false };
+
+// ---------- helpers (all text goes in via textContent, never innerHTML)
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "style") n.style.cssText = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : String(c));
+  return n;
+}
+const NS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs, ...kids) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v);
+  for (const c of kids.flat()) if (c != null) n.append(c instanceof Node ? c : String(c));
+  return n;
+}
+const pct = x => x == null ? "–" : `${Math.round(x * 100)}%`;
+const spct = x => x == null ? "–" : (Math.round(x * 100) === 0 ? "0%" : `${x > 0 ? "+" : "−"}${Math.abs(Math.round(x * 100))}%`);
+const ci = c => c ? `95% CI ${pct(c[0])} to ${pct(c[1])}` : "CI needs 2+ cases";
+const sci = c => c ? `95% CI ${spct(c[0])} to ${spct(c[1])}` : "";
+const W = () => DATA.workflows[S.wf];
+const tip = document.getElementById("tip");
+function hover(node, text) {
+  node.addEventListener("mousemove", e => { tip.textContent = text; tip.style.display = "block";
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - 330) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  node.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  return node;
+}
+const sig = r => JSON.stringify(r.tool_calls.map(c => [c.name, c.args]));
+// Longest common subsequence: which items of a also appear, in order, in b.
+function lcsKeep(a, b) {
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const keep = new Array(n).fill(false); let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i] === b[j]) { keep[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return keep;
+}
+function matchIndex(refCalls, refKeep, from, s) {
+  for (let k = from; k < refCalls.length; k++) if (refKeep[k] && refCalls[k] === s) return k;
+  return from;
+}
+const outStr = o => o == null ? "–" : Object.values(o).join(", ");
+
+// ---------- top
+function header() {
+  const total = Object.values(DATA.workflows).reduce((a, w) => a + w.runs.length, 0);
+  const theme = el("button", { onclick: () => {
+      const r = document.documentElement, cur = r.getAttribute("data-theme")
+        || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      r.setAttribute("data-theme", cur === "dark" ? "light" : "dark"); }, "aria-label": "Switch light or dark" }, "Light / dark");
+  return [
+    el("div", { class: "top" },
+      el("div", {}, el("h1", {}, "Results explorer"),
+        el("div", { class: "sub" }, `Model ${DATA.model} · ${total} runs · built ${DATA.built_at} · `
+          + "every run of an unchanged prompt that fails a test is a false alarm")),
+      theme),
+    DATA.fake ? el("div", { class: "banner" }, "Fake model (rule-based, random slips). "
+      + "These numbers only show that the pipeline works. They say nothing about real models.") : null,
+  ];
+}
+
+function filters() {
+  const w = W();
+  const seg = el("div", { class: "seg", role: "group", "aria-label": "Workflow" },
+    Object.keys(DATA.workflows).map(name => el("button", { "aria-pressed": String(S.wf === name),
+      onclick: () => { S.wf = name; S.reg = ""; S.sel = null; draw(); } }, name)));
+  const regs = Object.keys(w.regressions);
+  const reg = el("select", { onchange: e => { S.reg = e.target.value; draw(); } },
+    el("option", { value: "" }, "None (baseline noise only)"),
+    regs.map(r => el("option", { value: r, selected: S.reg === r }, r)));
+  const mode = el("select", { onchange: e => { S.mode = e.target.value; draw(); } },
+    MODES.map(m => el("option", { value: m, selected: S.mode === m }, `${m} (${MODE_HELP[m]})`)));
+  const only = el("input", { type: "checkbox", checked: S.onlyDiff, onchange: e => { S.onlyDiff = e.target.checked; draw(); } });
+  const q = el("input", { type: "search", placeholder: "Case id or text", value: S.q,
+    oninput: e => { S.q = e.target.value; drawTable(); } });
+  return el("div", { class: "filters" },
+    el("label", {}, "Workflow", seg),
+    el("label", {}, "Compare baseline with regression", reg),
+    el("label", {}, "Mode for the case table", mode),
+    el("label", {}, "Search cases", q),
+    el("label", { class: "check" }, only, "Only cases whose runs differ"));
+}
+
+function tiles() {
+  const w = W(), b = w.configs.v1;
+  if (!b) return el("div", { class: "card empty" }, "No baseline (v1) runs recorded for this workflow yet. Run run_study.bat.");
+  const regRuns = S.reg && w.configs[S.reg] ? w.configs[S.reg].runs : null;
+  const t = (k, v, title) => hover(el("div", { class: "tile" }, el("div", { class: "k" }, k), el("div", { class: "v" }, v)), title);
+  return el("div", { class: "tiles" },
+    t("Baseline runs", `${b.runs}`, `${b.cases} cases, prompt v1`),
+    regRuns != null ? t(`${S.reg} runs`, `${regRuns}`, "runs of the deliberately broken prompt") : null,
+    t("Cases with unstable tools", `${b.cases_with_unstable_tools} / ${b.cases}`, "baseline runs of the same case used different tool sequences"),
+    t("Cases with unstable outcome", `${b.cases_with_unstable_outcome} / ${b.cases}`, "baseline runs of the same case ended differently"),
+    t("Outcome accuracy", b.outcome_accuracy == null ? "–" : pct(b.outcome_accuracy), "share of labelled baseline runs whose outcome matches the label (stable is not the same as correct)"),
+    t("Crash rate", pct(b.crash_rate), "agent errors, not provider errors (those are retried and never recorded)"),
+    t("Latency · tokens", `${b.mean_latency_s == null ? "–" : b.mean_latency_s.toFixed(1)}s · ${b.tokens_per_run == null ? "–" : Math.round(b.tokens_per_run)}`, "mean seconds and tokens per baseline run"));
+}
+
+// ---------- chart: false alarm (blue) vs detection (orange), gap = lift
+function modeChart() {
+  const w = W(), b = w.configs.v1, r = S.reg ? w.regressions[S.reg] : null;
+  const card = el("div", { class: "card" });
+  card.append(el("h2", {}, r ? `False alarms vs detection: ${S.reg}` : "False alarms per mode"),
+    el("div", { class: "sub" }, r ? "Blue = how often the test fails with nothing changed. Orange = how often it fails on the broken prompt. "
+      + "The gap is the lift: detection beyond the test's own noise." : "How often each test fails when nothing changed. Lower is better."));
+  if (!b) { card.append(el("div", { class: "empty" }, "No baseline runs yet.")); return card; }
+  card.append(el("div", { class: "legend" }, el("span", {}, el("i", { style: "background:var(--s1)" }), "false alarm (baseline)"),
+    r ? el("span", {}, el("i", { style: "background:var(--s2)" }), "detection (regression)") : null));
+  if (S.faTable) {
+    const t = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "mode"), el("th", { class: "num" }, "false alarm"),
+      r ? el("th", { class: "num" }, "detection") : null, r ? el("th", { class: "num" }, "lift") : null, el("th", {}, "95% CI (lift or false alarm)"))),
+      el("tbody", {}, MODES.map(m => el("tr", {}, el("td", {}, m), el("td", { class: "num" }, pct(b.false_alarm_rate[m])),
+        r ? el("td", { class: "num" }, pct(r.summary.detection_rate[m])) : null, r ? el("td", { class: "num" }, spct(r.summary.lift[m])) : null,
+        el("td", { class: "sub" }, r ? sci(r.summary.lift_ci[m]) : ci(b.false_alarm_ci[m]))))));
+    card.append(t);
+  } else {
+    const avail = Math.max(520, Math.min(1000, document.getElementById("app").clientWidth - 80));
+    const LW = 118, RW = r ? 120 : 16, RH = 30, top = 6, H = top + MODES.length * RH + 26, Wd = avail, PW = Wd - LW - RW - 10;
+    const sx = v => LW + v * PW;
+    const svg = sv("svg", { viewBox: `0 0 ${Wd} ${H}`, width: Wd, height: H, class: "chart", role: "img",
+      "aria-label": "False alarm and detection rate per mode" });
+    [0, .25, .5, .75, 1].forEach(t => {
+      svg.append(sv("line", { x1: sx(t), x2: sx(t), y1: top, y2: top + MODES.length * RH, stroke: "var(--grid)" }),
+        sv("text", { x: sx(t), y: H - 6, "text-anchor": "middle" }, pct(t)));
+    });
+    if (r) svg.append(sv("text", { x: LW + PW + 16, y: top + 2, "font-weight": 600 }, ""));
+    MODES.forEach((m, i) => {
+      const cy = top + i * RH + RH / 2, fa = b.false_alarm_rate[m], d = r ? r.summary.detection_rate[m] : null;
+      const g = sv("g", {});
+      g.append(sv("text", { x: LW - 10, y: cy + 4, "text-anchor": "end", class: "lab" }, m));
+      if (fa != null && d != null) g.append(sv("line", { x1: sx(fa), x2: sx(d), y1: cy, y2: cy, stroke: "var(--axis)", "stroke-width": 2 }));
+      const c1 = b.false_alarm_ci[m];
+      if (c1) g.append(sv("line", { x1: sx(c1[0]), x2: sx(c1[1]), y1: cy - 5, y2: cy - 5, stroke: "var(--s1)", "stroke-width": 2, "stroke-linecap": "round", opacity: .45 }));
+      if (r && r.summary.detection_ci[m]) { const c2 = r.summary.detection_ci[m];
+        g.append(sv("line", { x1: sx(c2[0]), x2: sx(c2[1]), y1: cy + 5, y2: cy + 5, stroke: "var(--s2)", "stroke-width": 2, "stroke-linecap": "round", opacity: .45 })); }
+      if (fa != null) g.append(sv("circle", { cx: sx(fa), cy, r: 5, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2 }));
+      if (d != null) g.append(sv("circle", { cx: sx(d), cy, r: 5, fill: "var(--s2)", stroke: "var(--surface)", "stroke-width": 2 }));
+      if (r) { const l = r.summary.lift[m];
+        g.append(sv("text", { x: LW + PW + 16, y: cy + 4, class: "lab", "font-weight": 600 }, `lift ${spct(l)}`)); }
+      g.append(sv("rect", { x: 0, y: cy - RH / 2, width: Wd, height: RH, fill: "transparent" }));
+      hover(g, `${m} (${MODE_HELP[m]}): false alarm ${pct(fa)} (${ci(c1)})` + (r ? `; detection ${pct(d)}; lift ${spct(r.summary.lift[m])} ${sci(r.summary.lift_ci[m])}` : ""));
+      svg.append(g);
+    });
+    card.append(svg);
+  }
+  card.append(el("button", { class: "linkbtn", onclick: () => { S.faTable = !S.faTable; draw(); } }, S.faTable ? "Show chart" : "Show as table"));
+  return card;
+}
+
+// ---------- heatmap of lift by case group, and what the regression changed
+function sideCard() {
+  const w = W(), r = S.reg ? w.regressions[S.reg] : null;
+  const card = el("div", { class: "card" });
+  if (!r) {
+    card.append(el("h2", {}, "How to read this"),
+      el("p", { class: "sub" }, "Each case was run several times with the same model and prompt. Any test that fails between two such runs is a false alarm: nothing changed."),
+      el("p", { class: "sub" }, "Pick a regression above to see which tests catch a deliberately broken prompt, and by how much more than their own noise (lift)."),
+      el("p", { class: "sub" }, "Click a case in the table below to see all its runs side by side."));
+    return card;
+  }
+  card.append(el("h2", {}, "Lift per case group"), el("div", { class: "sub" }, "Blue: the test catches the change in this kind of case. Gray: no better than noise. Red: fails less than its own noise."));
+  const t = el("table", { class: "heat" });
+  const head = el("tr", {}, el("th", {}, ""), MODES.map(m => el("th", { style: "text-align:center;font-size:10.5px" }, m.replace("_", " "))));
+  t.append(el("thead", {}, head));
+  const tb = el("tbody");
+  for (const [g, d] of Object.entries(r.by_group)) {
+    const tr = el("tr", {}, el("td", { class: "rowlab" }, `${g} (${d.cases})`));
+    MODES.forEach(m => {
+      const v = d.lift[m];
+      const td = el("td", {}, spct(v));
+      if (v != null) { const a = Math.min(Math.abs(v), 1), pole = v >= 0 ? "var(--pos)" : "var(--neg)";
+        td.style.background = `color-mix(in srgb, rgb(${pole}) ${Math.round(a * 100)}%, rgb(var(--mid)))`;
+        if (a > 0.55) td.style.color = "#fff"; }
+      hover(td, `${g}, ${m}: lift ${spct(v)}, detection ${pct(d.detection_rate[m])} ${sci(d.lift_ci[m])}`);
+      tr.append(td);
+    });
+    tb.append(tr);
+  }
+  t.append(tb); card.append(t);
+  // prompt diff
+  const v1 = w.prompts_text.v1, vr = w.prompts_text[S.reg];
+  const changed = Object.keys(vr).filter(k => vr[k] !== v1[k]);
+  card.append(el("h2", { style: "margin-top:14px" }, "What this regression changes"),
+    ...changed.map(k => el("div", {}, el("div", { class: "sub" }, `${k} prompt`),
+      el("div", { class: "diffbox" }, el("pre", {}, "v1:\n" + v1[k]), el("pre", {}, `${S.reg}:\n` + vr[k])))));
+  return card;
+}
+
+// ---------- case table
+function caseRows() {
+  const w = W(), b = w.configs.v1, r = S.reg ? w.regressions[S.reg] : null;
+  const runs = w.runs, byCase = {};
+  for (const x of runs) (byCase[x.case_id] ||= []).push(x);
+  return w.cases.map(c => {
+    const all = byCase[c.id] || [], base = all.filter(x => x.prompts === "v1"), reg = S.reg ? all.filter(x => x.prompts === S.reg) : [];
+    const pc = b && b.per_case[c.id];
+    const rc = r && r.per_case[c.id];
+    const shown = base.concat(reg);
+    return { c, base, reg, nvar: new Set(base.map(sig)).size,
+      outcomes: pc ? pc.outcomes : {}, fa: pc && pc.false_alarm ? pc.false_alarm[S.mode] : null,
+      det: rc ? rc.detection[S.mode] : null, lift: rc ? rc.lift[S.mode] : null,
+      viol: shown.reduce((a, x) => a + (x.violations.length ? 1 : 0), 0), nshown: shown.length,
+      differ: new Set(shown.map(sig)).size > 1 || new Set(shown.map(x => JSON.stringify(x.outcome))).size > 1 };
+  });
+}
+
+let tableHost;
+function caseTable() {
+  tableHost = el("div", { class: "card" });
+  drawTable();
+  return tableHost;
+}
+function drawTable() {
+  const host = tableHost; host.replaceChildren();
+  let rows = caseRows();
+  const q = S.q.trim().toLowerCase();
+  if (q) rows = rows.filter(x => x.c.id.toLowerCase().includes(q) || (x.c.input.text || "").toLowerCase().includes(q));
+  if (S.onlyDiff) rows = rows.filter(x => x.differ);
+  const key = { id: x => x.c.id, group: x => x.c.group, runs: x => x.base.length + x.reg.length, var: x => x.nvar,
+    fa: x => x.fa ?? -1, det: x => x.det ?? -1, lift: x => x.lift ?? -9, viol: x => x.viol }[S.sort];
+  rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * S.dir);
+  const th = (k, label, num, title) => {
+    const n = el("th", { class: "sort" + (num ? " num" : ""), onclick: () => { S.dir = S.sort === k ? -S.dir : (num ? -1 : 1); S.sort = k; drawTable(); } },
+      label + (S.sort === k ? (S.dir > 0 ? " ▲" : " ▼") : ""));
+    return title ? hover(n, title) : n;
+  };
+  host.append(el("h2", {}, `Cases (${rows.length})`),
+    el("div", { class: "sub" }, `Rates use the ${S.mode} mode (${MODE_HELP[S.mode]}). Click a row to see its runs. Click a header to sort.`));
+  const t = el("table", {}, el("thead", {}, el("tr", {},
+    th("id", "Case"), th("group", "Group"), el("th", {}, "Input"), th("runs", "Runs", true, "baseline + regression runs recorded"),
+    el("th", {}, "Baseline outcomes"), th("var", "Tool variants", true, "distinct tool-call sequences (with arguments) among baseline runs"),
+    th("fa", "False alarm", true), S.reg ? th("det", "Detection", true) : null, S.reg ? th("lift", "Lift", true) : null,
+    th("viol", "Runs breaking a rule", true))));
+  const tb = el("tbody");
+  rows.forEach(x => {
+    const tr = el("tr", { class: "click" + (S.sel === x.c.id ? " sel" : ""), tabindex: 0,
+      onclick: () => { S.sel = x.c.id; drawTable(); drawDetail(true); },
+      onkeydown: e => { if (e.key === "Enter") { S.sel = x.c.id; drawTable(); drawDetail(true); } } },
+      el("td", {}, el("b", {}, x.c.id)), el("td", { class: "sub" }, x.c.group || x.c.category),
+      hover(el("td", { class: "trunc" }, x.c.input.text || "(empty)"), x.c.input.text || "(empty)"),
+      el("td", { class: "num" }, `${x.base.length}${S.reg ? " + " + x.reg.length : ""}`),
+      el("td", {}, Object.entries(x.outcomes).map(([o, n]) => el("span", { class: "chip" }, `${o.replace(/[{}'"]/g, "")} ×${n}`))),
+      el("td", { class: "num" }, x.base.length ? x.nvar : "–"),
+      el("td", { class: "num" }, pct(x.fa)), S.reg ? el("td", { class: "num" }, pct(x.det)) : null,
+      S.reg ? el("td", { class: "num" }, spct(x.lift)) : null,
+      el("td", { class: "num" }, x.nshown ? `${x.viol} / ${x.nshown}` : "–"));
+    tb.append(tr);
+  });
+  t.append(tb);
+  host.append(rows.length ? t : el("div", { class: "empty" }, "No cases match."));
+}
+
+// ---------- case detail: every run side by side
+let detailHost;
+function drawDetail(scroll) {
+  detailHost.replaceChildren();
+  if (!S.sel) { detailHost.append(el("div", { class: "empty" }, "Click a case in the table to see its runs side by side.")); return; }
+  const w = W(), c = w.cases.find(x => x.id === S.sel);
+  const runs = w.runs.filter(x => x.case_id === S.sel && (x.prompts === "v1" || x.prompts === S.reg))
+    .sort((a, b) => (a.prompts !== "v1") - (b.prompts !== "v1") || a.run_idx - b.run_idx);
+  const variants = []; const vOf = r => { const s = sig(r); let i = variants.indexOf(s); if (i < 0) { variants.push(s); i = variants.length - 1; } return i; };
+  runs.forEach(vOf);
+  const letter = i => String.fromCharCode(65 + (i % 26)) + (i >= 26 ? Math.floor(i / 26) : "");
+  const ref = runs.find(x => x.prompts === "v1");
+  const refCalls = ref ? ref.tool_calls.map(x => JSON.stringify([x.name, x.args])) : [];
+  detailHost.append(el("h2", {}, `${c.id} · ${c.category}`),
+    el("div", { class: "kv" }, el("b", {}, "Input: "), c.input.text || "(empty)"),
+    el("div", { class: "kv" }, Object.entries(c.input.fields).map(([k, v]) => el("span", { class: "chip" }, `${k}: ${v === "" || v == null ? "–" : v}`))),
+    el("div", { class: "kv" }, el("b", {}, "Expected outcome: "), c.expected ? outStr(c.expected) : "no label (ambiguous case)"));
+  const counts = variants.map((s, i) => {
+    const rs = runs.filter(r => vOf(r) === i), nb = rs.filter(r => r.prompts === "v1").length;
+    const names = JSON.parse(s).map(x => x[0]).join(" → ") || "(no tool calls)";
+    return el("div", { class: "kv" }, el("span", { class: "var" }, letter(i)), " ", names,
+      el("span", { class: "sub" }, `  · baseline ×${nb}${S.reg ? `, ${S.reg} ×${rs.length - nb}` : ""}`));
+  });
+  detailHost.append(el("div", { style: "margin-top:8px" }, el("div", { class: "sub" }, "Tool-call variants (same letter = identical calls and arguments):"), counts));
+  if (!runs.length) detailHost.append(el("div", { class: "empty" }, "No runs recorded for this case yet."));
+  const grid = el("div", { class: "runs" });
+  runs.forEach(r => {
+    const isReg = r.prompts !== "v1";
+    const fmt = x => `${x.name}(${Object.values(x.args || {}).map(v => JSON.stringify(v)).join(", ")})`;
+    const mine = r.tool_calls.map(x => JSON.stringify([x.name, x.args]));
+    const keep = r === ref ? mine.map(() => true) : lcsKeep(mine, refCalls);
+    const items = [];
+    let j = 0;   // walk the reference alongside, to place missing calls where they belong
+    const refKeep = r === ref ? refCalls.map(() => true) : lcsKeep(refCalls, mine);
+    const flushMissing = upto => { while (j < upto) { if (!refKeep[j]) items.push(hover(el("li", { class: "miss" }, fmt(ref.tool_calls[j])),
+        `missing: baseline run ${ref.run_idx} made this call`)); j++; } };
+    r.tool_calls.forEach((x, i) => {
+      if (keep[i]) { const k = matchIndex(refCalls, refKeep, j, mine[i]); flushMissing(k); j = k + 1; }
+      items.push(hover(el("li", { class: keep[i] ? null : "diff" }, fmt(x)),
+        keep[i] ? `same as baseline run ${ref ? ref.run_idx : ""}` : `not in baseline run ${ref ? ref.run_idx : ""} (extra or changed call)`));
+    });
+    if (ref && r !== ref) flushMissing(refCalls.length);
+    const calls = el("ol", { class: "calls" }, items);
+    const dbg = r.debug || {};
+    const texts = [];
+    if (dbg.reason) texts.push(["Qualification reason", dbg.reason]);
+    if (dbg.research) texts.push(["Research summary", dbg.research]);
+    if (dbg.draft) texts.push(["Email draft", dbg.draft]);
+    (dbg.attempts || []).forEach((a, i) => texts.push([`Draft ${i + 1}${a.violations.length ? " (rejected: " + a.violations.join(", ") + ")" : " (passed checks)"}`, a.post]));
+    if (dbg.schedule_reply) texts.push(["Scheduler reply", dbg.schedule_reply]);
+    const sched = r.tool_calls.filter(x => x.name === "schedule_post").map(x => (x.args || {}).text).filter(Boolean);
+    if (sched.length) texts.push(["Text sent to schedule_post", sched[sched.length - 1]]);
+    grid.append(el("div", { class: "run" },
+      el("h3", {}, el("span", {}, el("span", { class: "badge" + (isReg ? " reg" : "") }, isReg ? r.prompts : "baseline"), ` run ${r.run_idx}`),
+        el("span", { class: "var" }, letter(vOf(r)))),
+      el("div", { class: "kv" }, el("b", {}, "Outcome: "), outStr(r.outcome),
+        c.expected && r.outcome ? (JSON.stringify(r.outcome) === JSON.stringify(c.expected) ? el("span", { style: "color:var(--good)" }, "  ✓ matches label") : el("span", { style: "color:var(--crit)" }, "  ✗ label is " + outStr(c.expected))) : null),
+      el("div", { class: "kv" }, el("b", {}, "Path: "), (r.path || []).join(" → ")),
+      r.violations.length ? el("div", { class: "kv" }, r.violations.map(v => el("span", { class: "chip viol" }, v))) : el("div", { class: "kv sub" }, "No rule broken"),
+      r.error ? el("pre", { style: "color:var(--crit)" }, "Agent error: " + r.error) : null,
+      el("div", { class: "kv" }, el("b", {}, "Tool calls:")), calls.children.length ? calls : el("div", { class: "kv sub" }, "none"),
+      texts.map(([k, v], i) => el("details", { open: i === texts.length - 1 && k !== "Research summary" ? true : null }, el("summary", {}, k), el("pre", {}, v))),
+      el("div", { class: "kv sub" }, `${r.latency_s ?? "–"}s · ${r.tokens} tokens`)));
+  });
+  detailHost.append(grid);
+  if (scroll) detailHost.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function draw() {
+  const app = document.getElementById("app");
+  const anyRuns = Object.values(DATA.workflows).some(w => w.runs.length);
+  if (!anyRuns) {
+    app.replaceChildren(...header().filter(Boolean), el("div", { class: "card empty" },
+      `No study runs recorded for ${DATA.model} yet. Run run_study.bat, then rebuild this page `
+      + `(python -m scripts.explorer --model ${DATA.model}). To see a demo now: `
+      + "python -m scripts.run_study --model fake:noisy --workers 4, then python -m scripts.explorer --model fake:noisy"));
+    return;
+  }
+  const mixed = Object.keys(W().code_versions).length > 1 ? el("div", { class: "banner" },
+    "Warning: this workflow's runs come from more than one code version. Numbers may mix incomparable runs.") : null;
+  detailHost = el("div", { class: "card", id: "detail" });
+  app.replaceChildren(...[...header(), mixed, filters(), tiles(), modeChart(), sideCard(), caseTable(), detailHost,
+    el("div", { class: "note" }, "Files: " + DATA.files.join(", "))].filter(Boolean));
+  drawDetail(false);
+}
+draw();
+</script>
+</body>
+</html>
