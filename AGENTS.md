@@ -1,6 +1,6 @@
 # Instructions for AI coding agents (Cursor, Copilot, Codex, Claude Code, ...)
 
-**Read `docs/CONTEXT.md` first.** It holds the project goal, design decisions, current study
+**If `docs/CONTEXT.md` exists locally (it is git-ignored), read it first.** It holds the project goal, design decisions, current study
 status and the next step. Continue from its "Next step" section.
 
 At the end of every session, update `docs/CONTEXT.md`: "Study status", "Next step", and one

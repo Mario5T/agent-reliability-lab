@@ -189,7 +189,6 @@ Run one case by hand: `python -m demo.lead_pipeline --model groq:<model>` or
   `figures` (SVG charts), `explorer` + `explorer_template.html` (results explorer page),
   `manifestation` (did each seeded regression do what it says?)
 - `tests/` — offline tests using a scripted fake model
-- `docs/CONTEXT.md` — project state; paste into a new chat to resume
 - `AGENTS.md`, `CLAUDE.md` — instructions that IDE coding agents read automatically
 - `docs/WRITEUP.md` — the write-up; `docs/results_<model>.md`, `docs/manifestation_<model>.md`
   and `docs/figures/` are generated from the raw runs
