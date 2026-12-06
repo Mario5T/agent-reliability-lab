@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/* Design tokens.
+   Colour carries meaning on this page, never decoration:
+   lime  = a test caught something real (detection, lift, "pass" in the hero grid)
+   blue  = noise (false alarms: a test failed although nothing changed)
+   rust  = the agent was wrong (used only for the hero verdict) */
+@theme {
+  --color-ink: #0b0d0f;
+  --color-panel: #14181c;
+  --color-raised: #1b2026;
+  --color-line: #262d34;
+  --color-text: #e9ebe6;
+  --color-dim: #949ea6;
+  --color-faint: #5e6870;
+  --color-lime: #c5f467;
+  --color-lime-dim: #5f7a2c;
+  --color-blue: #7fa3c8;
+  --color-blue-dim: #34495e;
+  --color-rust: #e0805c;
+
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-panel: 6px;
+  --radius-control: 4px;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-text);
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Type scale (about 1.25 ratio from a 17px body). */
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5.6vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.t-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.t-h3 {
+  font-family: var(--font-display);
+  font-weight: 550;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.t-lede {
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  color: var(--color-dim);
+}
+.t-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.t-code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  letter-spacing: -0.01em;
+}
+
+/* Faint measurement grid, used only behind the hero. */
+.lab-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, black 30%, transparent 80%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Grid items may shrink below their content's width (wide tables scroll inside). */
+.grid > * {
+  min-width: 0;
+}
